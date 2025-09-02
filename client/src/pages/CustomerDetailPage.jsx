@@ -1,104 +1,3 @@
-// import { useState, useEffect } from "react";
-// import { useParams, Link, useSearchParams } from "react-router-dom";
-// import axios from "axios";
-// import AddressList from "../components/AddressList";
-// import AddressForm from "../components/AddressForm";
-
-// const API_BASE_URL = `${import.meta.env.VITE_API_URL}`;
-
-// const COLORS = {
-//   bgWhite: "bg-white",
-//   deepBlueText: "text-[#1A2340]",
-//   accentBlueBg: "bg-[#3F58A8]",
-//   accentOrangeBg: "bg-[#FF934F]",
-//   accentBlueText: "text-[#3F58A8]",
-//   textGray: "text-gray-700",
-//   borderGray: "border-[#E1E4EB]",
-//   hoverBlueBg: "hover:bg-[#2c3b7a]",
-//   hoverOrangeBg: "hover:bg-[#d97a37]",
-// };
-
-// function CustomerDetailPage() {
-//   const { id } = useParams();
-//   const [searchParams] = useSearchParams();
-//   const addressId = searchParams.get("addressId");
-//   const [customer, setCustomer] = useState(null);
-//   const [loading, setLoading] = useState(false);
-//   const [error, setError] = useState(null);
-
-//   useEffect(() => {
-//     fetchCustomer();
-//   }, [id]);
-
-//   const fetchCustomer = async () => {
-//     setLoading(true);
-//     try {
-//       const response = await axios.get(`${API_BASE_URL}/customers/${id}`);
-//       setCustomer(response.data);
-//       setError(null);
-//     } catch (err) {
-//       setError("Failed to fetch customer");
-//       console.error(err);
-//     } finally {
-//       setLoading(false);
-//     }
-//   };
-
-//   if (loading)
-//     return <p className={`${COLORS.deepBlueText} text-lg`}>Loading...</p>;
-//   if (error)
-//     return <p className="text-red-600 text-lg font-semibold">{error}</p>;
-//   if (!customer) return null;
-
-//   return (
-//     <div className="max-w-6xl mx-auto px-2 md:px-6 py-8">
-//       <div className={`${COLORS.bgWhite} p-8 rounded-lg shadow-lg mb-8`}>
-//         <h2 className="text-3xl font-extrabold mb-6 tracking-tight text-[#1A2340]">
-//           Customer Details
-//         </h2>
-//         <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4 text-lg text-gray-800">
-//           <div>
-//             <p>
-//               <strong className="font-semibold">ID:</strong>{" "}
-//               <span className={COLORS.deepBlueText}>{customer.id}</span>
-//             </p>
-//             <p>
-//               <strong className="font-semibold">First Name:</strong>{" "}
-//               {customer.first_name}
-//             </p>
-//             <p>
-//               <strong className="font-semibold">Last Name:</strong>{" "}
-//               {customer.last_name}
-//             </p>
-//           </div>
-//           <div>
-//             <p>
-//               <strong className="font-semibold">Phone:</strong>{" "}
-//               {customer.phone_number}
-//             </p>
-//           </div>
-//         </div>
-//         <Link
-//           to={`/customers/${id}/edit`}
-//           className={`inline-block mt-6 px-6 py-3 rounded-lg font-semibold text-white transition ${COLORS.accentBlueBg} ${COLORS.hoverBlueBg} focus:outline-none focus:ring-4 focus:ring-[#3F58A8]/40`}
-//         >
-//           Edit Customer
-//         </Link>
-//       </div>
-
-//       {addressId ? (
-//         <AddressForm customerId={id} addressId={addressId} isEdit={true} />
-//       ) : (
-//         <>
-//           <AddressList customerId={id} />
-//         </>
-//       )}
-//     </div>
-//   );
-// }
-
-// export default CustomerDetailPage;
-
 import { useState, useEffect } from "react";
 import {
   useParams,
@@ -124,6 +23,8 @@ const COLORS = {
   hoverOrangeBg: "hover:bg-[#d97a37]",
   accentRedBg: "bg-red-500",
   hoverRedBg: "hover:bg-red-700",
+  successGreen: "text-green-600",
+  danger: "text-red-600",
 };
 
 function CustomerDetailPage() {
@@ -134,6 +35,8 @@ function CustomerDetailPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [showSuccessModal, setShowSuccessModal] = useState(false);
+  const [showErrorModal, setShowErrorModal] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -157,17 +60,29 @@ function CustomerDetailPage() {
   const handleDelete = async () => {
     try {
       await axios.delete(`${API_BASE_URL}/customers/${id}`);
-      navigate("/customers");
+      setShowDeleteModal(false);
+      setShowSuccessModal(true);
     } catch (err) {
       setError("Failed to delete customer");
+      setShowErrorModal(true);
       console.error(err);
       setShowDeleteModal(false);
     }
   };
 
+  const handleSuccessModalClose = () => {
+    setShowSuccessModal(false);
+    navigate("/customers");
+  };
+
+  const handleErrorModalClose = () => {
+    setShowErrorModal(false);
+    setError(null);
+  };
+
   if (loading)
     return <p className={`${COLORS.deepBlueText} text-lg`}>Loading...</p>;
-  if (error)
+  if (error && !showErrorModal)
     return <p className="text-red-600 text-lg font-semibold">{error}</p>;
   if (!customer) return null;
 
@@ -255,6 +170,75 @@ function CustomerDetailPage() {
                 Delete
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {showSuccessModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div
+            className={`${COLORS.bgWhite} p-6 rounded-xl shadow-lg text-center max-w-sm w-full`}
+          >
+            <div className="flex justify-center mb-4">
+              <svg
+                className={`w-16 h-16 ${COLORS.successGreen}`}
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="2"
+                  d="M5 13l4 4L19 7"
+                />
+              </svg>
+            </div>
+            <h3 className={`text-xl font-bold mb-4 ${COLORS.deepBlueText}`}>
+              Customer Deleted Successfully
+            </h3>
+            <button
+              onClick={handleSuccessModalClose}
+              className={`px-6 py-2 rounded-lg font-semibold text-white ${COLORS.accentBlueBg} ${COLORS.hoverBlueBg} focus:outline-none focus:ring-4 focus:ring-[#3F58A8]/40`}
+            >
+              OK
+            </button>
+          </div>
+        </div>
+      )}
+
+      {showErrorModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div
+            className={`${COLORS.bgWhite} p-6 rounded-xl shadow-lg text-center max-w-sm w-full`}
+          >
+            <div className="flex justify-center mb-4">
+              <svg
+                className={`w-16 h-16 ${COLORS.danger}`}
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="2"
+                  d="M6 18L18 6M6 6l12 12"
+                />
+              </svg>
+            </div>
+            <h3 className={`text-xl font-bold mb-4 ${COLORS.deepBlueText}`}>
+              Error
+            </h3>
+            <p className={`${COLORS.danger} mb-4`}>{error}</p>
+            <button
+              onClick={handleErrorModalClose}
+              className={`px-6 py-2 rounded-lg font-semibold text-white ${COLORS.accentBlueBg} ${COLORS.hoverBlueBg} focus:outline-none focus:ring-4 focus:ring-[#3F58A8]/40`}
+            >
+              OK
+            </button>
           </div>
         </div>
       )}

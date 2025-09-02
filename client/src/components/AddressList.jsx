@@ -17,6 +17,7 @@ const COLORS = {
   danger: "text-red-600",
   accentOrangeBg: "bg-[#FF934F]",
   hoverOrangeBg: "hover:bg-[#d97a37]",
+  successGreen: "text-green-600",
 };
 
 function AddressList({ customerId }) {
@@ -25,6 +26,8 @@ function AddressList({ customerId }) {
   const [error, setError] = useState(null);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [addressToDelete, setAddressToDelete] = useState(null);
+  const [showSuccessModal, setShowSuccessModal] = useState(false);
+  const [showErrorModal, setShowErrorModal] = useState(false);
 
   useEffect(() => {
     fetchAddresses();
@@ -56,9 +59,11 @@ function AddressList({ customerId }) {
     if (addressToDelete) {
       try {
         await axios.delete(`${API_BASE_URL}/addresses/${addressToDelete}`);
+        setShowSuccessModal(true);
         fetchAddresses();
       } catch (err) {
         setError("Failed to delete address");
+        setShowErrorModal(true);
         console.error(err);
       }
     }
@@ -69,6 +74,15 @@ function AddressList({ customerId }) {
   const handleDeleteCancel = () => {
     setShowDeleteDialog(false);
     setAddressToDelete(null);
+  };
+
+  const handleSuccessModalClose = () => {
+    setShowSuccessModal(false);
+  };
+
+  const handleErrorModalClose = () => {
+    setShowErrorModal(false);
+    setError(null);
   };
 
   return (
@@ -87,7 +101,7 @@ function AddressList({ customerId }) {
         </div>
       </div>
       {loading && <p className="text-lg text-gray-500">Loading...</p>}
-      {error && (
+      {error && !showErrorModal && (
         <p className="text-red-600 text-lg font-semibold mb-4">{error}</p>
       )}
 
@@ -177,6 +191,73 @@ function AddressList({ customerId }) {
                 Delete
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {showSuccessModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div
+            className={`${COLORS.white} p-6 rounded-xl shadow-lg text-center max-w-sm w-full`}
+          >
+            <div className="flex justify-center mb-4">
+              <svg
+                className={`w-16 h-16 ${COLORS.successGreen}`}
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="2"
+                  d="M5 13l4 4L19 7"
+                />
+              </svg>
+            </div>
+            <h3 className={`text-xl font-bold mb-4 text-[#1A2340]`}>
+              Address Deleted Successfully
+            </h3>
+            <button
+              onClick={handleSuccessModalClose}
+              className={`px-6 py-2 bg-[#3F58A8] text-white rounded-lg font-semibold transition hover:bg-[#2a3d82]`}
+            >
+              OK
+            </button>
+          </div>
+        </div>
+      )}
+
+      {showErrorModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div
+            className={`${COLORS.white} p-6 rounded-xl shadow-lg text-center max-w-sm w-full`}
+          >
+            <div className="flex justify-center mb-4">
+              <svg
+                className={`w-16 h-16 ${COLORS.danger}`}
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="2"
+                  d="M6 18L18 6M6 6l12 12"
+                />
+              </svg>
+            </div>
+            <h3 className={`text-xl font-bold mb-4 text-[#1A2340]`}>Error</h3>
+            <p className={`${COLORS.danger} mb-4`}>{error}</p>
+            <button
+              onClick={handleErrorModalClose}
+              className={`px-6 py-2 bg-[#3F58A8] text-white rounded-lg font-semibold transition hover:bg-[#2a3d82]`}
+            >
+              OK
+            </button>
           </div>
         </div>
       )}
